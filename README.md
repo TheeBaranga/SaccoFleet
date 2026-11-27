@@ -11,7 +11,7 @@ python3.12 -m venv .venv
 .venv/bin/python manage.py runserver 127.0.0.1:8000
 ```
 
-Open [SaccoFleet](http://127.0.0.1:8000/login/). Use your existing account or run `python manage.py bootstrap_sacco --name "Example SACCO" --email manager@example.test` for a new organisation. Managers create staff accounts in the app.
+Open [SaccoFleet](http://127.0.0.1:8000/login/). Use your existing account, choose **Create an account** to set up a SACCO, or run `python manage.py bootstrap_sacco --name "Example SACCO" --email manager@example.test` for a new organisation. Managers create staff accounts in the app.
 
 ## Classroom data
 

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}sign-in-page{% endblock %}
+{% block content %}
+<main class="account-sheet">
+  {% include 'accounts/account_ads.html' %}
+  <section class="account-entry" aria-labelledby="account-title">
+    <div class="account-form">
+      <p class="account-kicker">{% block account_kicker %}{% endblock %}</p>
+      <h1 id="account-title">{% block account_heading %}{% endblock %}</h1>
+      <p>{% block account_intro %}{% endblock %}</p>
+      {% if throttled %}
+        <p class="alert" role="alert">Too many attempts. Please wait 10 minutes and try again.</p>
+      {% elif form.non_field_errors %}
+        <div class="alert" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <form method="post" action="{% block account_action %}{% endblock %}" novalidate aria-labelledby="account-title">
+        {% csrf_token %}
+        {% block account_fields %}{% endblock %}
+        <button class="primary sign-in" type="submit">{% block account_submit %}{% endblock %}</button>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="{% static 'core/login.js' %}?v=account-forms-2" defer></script>
+{% endblock %}

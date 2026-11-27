@@ -4,6 +4,7 @@ from email.parser import BytesParser
 from urllib.parse import urlsplit
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import login
 from django.db import IntegrityError, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,7 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView
 from core.context_processors import can_read_demo_inbox
-from .forms import EmailAuthenticationForm, StaffAccountForm
+from .forms import EmailAuthenticationForm, StaffAccountForm, SaccoSignupForm
 from .models import User
 from .permissions import manager_required
 from .rate_limit import reserve_attempt, release_attempt, WINDOW_SECONDS
@@ -41,6 +42,39 @@ class SignInView(LoginView):
         self.request.session.set_expiry(settings.SESSION_COOKIE_AGE if form.cleaned_data["remember_me"] else 0)
         release_attempt(self.reservations)
         return response
+
+
+@never_cache
+@sensitive_post_parameters("password1", "password2")
+@require_http_methods(["GET", "POST"])
+def sign_up(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    form = SaccoSignupForm(request.POST if request.method == "POST" else None)
+    status = 200
+    throttled = False
+    if request.method == "POST":
+        reservations = reserve_attempt(
+            request.POST.get("email", ""), request.META.get("REMOTE_ADDR", "unknown"), namespace="signup",
+        )
+        if reservations is None:
+            form = SaccoSignupForm()
+            status, throttled = 429, True
+        elif form.is_valid():
+            try:
+                user = form.save()
+            except IntegrityError:
+                if not User.objects.filter(email__iexact=form.cleaned_data["email"]).exists():
+                    raise
+                form.add_error("email", "An account already uses this email address.")
+            else:
+                login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+                request.session.set_expiry(0)
+                return redirect("dashboard")
+    response = render(request, "accounts/signup.html", {"form": form, "throttled": throttled}, status=status)
+    if throttled:
+        response["Retry-After"] = str(WINDOW_SECONDS)
+    return response
 
 
 def staff_accounts(manager):

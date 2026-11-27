@@ -1,14 +1,19 @@
-const passwordToggle = document.querySelector('[data-password-toggle]');
-const passwordInput = document.getElementById(passwordToggle.getAttribute('aria-controls'));
-
-passwordToggle.hidden = false;
-passwordToggle.setAttribute('aria-label', 'Show password');
-passwordToggle.addEventListener('click', () => {
-  const show = passwordInput.type === 'password';
-  passwordInput.type = show ? 'text' : 'password';
-  passwordToggle.textContent = show ? 'Hide' : 'Show';
-  passwordToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+  const input = document.getElementById(toggle.getAttribute('aria-controls'));
+  if (!input) return;
+  toggle.hidden = false;
+  toggle.setAttribute('aria-label', 'Show password');
+  toggle.setAttribute('aria-pressed', 'false');
+  toggle.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    toggle.setAttribute('aria-pressed', String(show));
+  });
 });
+
+document.querySelector('[aria-invalid="true"]')?.focus();
 
 const adControls = document.querySelector('[data-account-controls]');
 if (adControls) {

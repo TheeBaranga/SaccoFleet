@@ -1,0 +1,18 @@
+{% extends 'accounts/account_layout.html' %}
+{% block title %}Create an account | SaccoFleet{% endblock %}
+{% block account_kicker %}Get started{% endblock %}
+{% block account_heading %}Create an account{% endblock %}
+{% block account_intro %}Already have an account? <a href="{% url 'login' %}">Sign in</a>.{% endblock %}
+{% block account_action %}{% url 'signup' %}{% endblock %}
+{% block account_fields %}
+  {% include 'accounts/account_field.html' with field=form.sacco_name %}
+  <div class="account-names">
+    {% include 'accounts/account_field.html' with field=form.first_name %}
+    {% include 'accounts/account_field.html' with field=form.last_name %}
+  </div>
+  {% include 'accounts/account_field.html' with field=form.email %}
+  {% include 'accounts/account_field.html' with field=form.password1 reveal=True %}
+  {% include 'accounts/account_field.html' with field=form.password2 reveal=True %}
+  <p class="help-text account-signup-note">Create your SACCO workspace as its manager. You can add your staff after signing in.</p>
+{% endblock %}
+{% block account_submit %}Create account{% endblock %}

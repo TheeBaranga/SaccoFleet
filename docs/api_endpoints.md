@@ -6,6 +6,7 @@ SaccoFleet uses Django page requests with session authentication and CSRF protec
 |---|---|---|---|
 | / | GET | Public | Redirect to login or dashboard |
 | /health/ | GET | Public | Application health |
+| /signup/ | GET, POST | Public | Create a manager and a new isolated SACCO |
 | /login/ | GET, POST | Public | Sign in with email and password |
 | /logout/ | POST | Session | End the session |
 | /password-reset/ | GET, POST | Public | Request reset through the local demo mailbox |

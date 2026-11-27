@@ -38,8 +38,7 @@ class FR1SaccoAccessTests(TestCase):
         response = self.client.post(reverse("login"), {"username": staff.email, "password": "Example-passphrase-91"})
         self.assertRedirects(response, reverse("dashboard"))
 
-    def test_fr1_public_signup_is_closed_and_staff_cannot_manage_accounts(self):
-        self.assertEqual(self.client.post("/signup/", self.staff_data()).status_code, 404)
+    def test_fr1_staff_cannot_manage_accounts(self):
         self.assertRedirects(self.client.get(reverse("manage_staff")), "/login/?next=/staff/")
         self.client.force_login(self.staff)
         self.assertEqual(self.client.get(reverse("manage_staff")).status_code, 403)

@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import SignInView, SignOutView, DemoPasswordResetView, demo_inbox, manage_staff, deactivate_staff
+from .views import SignInView, sign_up, SignOutView, DemoPasswordResetView, demo_inbox, manage_staff, deactivate_staff
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
@@ -10,6 +10,7 @@ urlpatterns = [
     path("password-reset/complete/", auth_views.PasswordResetCompleteView.as_view(template_name="accounts/recovery.html", extra_context={"heading": "Password updated", "description": "You can now sign in with your new password."}), name="password_reset_complete"),
     path("staff/", manage_staff, name="manage_staff"),
     path("staff/<int:pk>/deactivate/", deactivate_staff, name="deactivate_staff"),
+    path("signup/", sign_up, name="signup"),
     path("login/", SignInView.as_view(), name="login"),
     path("logout/", SignOutView.as_view(), name="logout"),
 ]

@@ -2,7 +2,7 @@
 
 | Requirement | Verification | Result |
 |---|---|---|
-| FR1 Authentication and SACCO access | `test_bad_password_does_not_create_authenticated_session_or_echo_password`, `test_inactive_user_cannot_sign_in`, `test_fr1_manager_creates_staff_in_own_sacco_and_staff_can_sign_in`, `test_fr1_public_signup_is_closed_and_staff_cannot_manage_accounts`, `test_fr1_direct_foreign_ids_and_staff_register_writes_are_rejected` | Pass |
+| FR1 Authentication and SACCO access | `test_bad_password_does_not_create_authenticated_session_or_echo_password`, `test_inactive_user_cannot_sign_in`, `test_fr1_manager_creates_staff_in_own_sacco_and_staff_can_sign_in`, `test_fr1_staff_cannot_manage_accounts`, `test_fr1_direct_foreign_ids_and_staff_register_writes_are_rejected` | Pass |
 | FR2 Reference registers and historical records | `test_fr2_registers_allow_managers_to_create_edit_and_list`, `test_fr2_deactivation_preserves_history_and_blocks_new_references`, `test_deactivating_vehicle_preserves_its_records` | Pass |
 | FR3 Dated assignments | `test_fr3_assignments_reject_driver_and_vehicle_conflicts_and_allow_boundary`, `test_fr3_assignment_edits_cannot_invalidate_existing_sessions` | Pass |
 | FR4 Daily operations | `test_fr4_daily_operation_saves_distance_and_audit_metadata` | Pass |
@@ -41,3 +41,7 @@ On 18 November 2026, the scripted HTTP demo rehearsal and restored-app checks pa
 ## Final rehearsal — 27 November 2026
 
 All 99 tests passed. The new classroom seed regression checks that the seeded service appears in maintenance with matching vehicle dates. The final HTTP rehearsal, browser verification and restored-application checks passed. See [final rehearsal results](demo_rehearsal_results.md). Participant usability testing remains pending.
+
+## Responsive accounts and public signup
+
+Public signup now creates a manager in a new SACCO; it cannot join an existing SACCO or set Django administrator privileges. `accounts.test_signup.SignupTests` covers CSRF, password validation, duplicate email, session rotation, workspace isolation, rate limits and transactional rollback. The full suite passed 108 tests. Browser checks passed account creation, sign-out and return sign-in. Account and workspace layouts were checked from 320 to 3440 CSS pixels wide.

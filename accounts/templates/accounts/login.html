@@ -1,61 +1,13 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block title %}Sign in | Sacco Fleet{% endblock %}
-{% block body_class %}sign-in-page{% endblock %}
-{% block content %}
-<main class="account-sheet">
-  <section class="account-ads" aria-label="SaccoFleet features">
-    <header class="account-brand">
-      {% include 'brand.html' %}
-    </header>
-    <div class="account-ad" data-account-ad data-active>
-      <img class="account-ad-photo" src="{% static 'core/matatu-depot.jpg' %}" width="1817" height="866" alt="">
-      <div class="account-ad-copy">
-        <h2>Every matatu, every record, in order.</h2>
-        <p>See vehicle assignments, collections, and maintenance records in one workspace.</p>
-      </div>
-    </div>
-    <div class="account-ad" data-account-ad aria-hidden="true">
-      <img class="account-ad-photo" src="{% static 'core/offer-dispatch.jpg' %}" width="700" height="1050" alt="">
-      <div class="account-ad-copy">
-        <h2>Know what’s ready for the road.</h2>
-        <p>Check vehicle status and assigned routes before the next shift.</p>
-      </div>
-    </div>
-    <div class="account-ad" data-account-ad aria-hidden="true">
-      <img class="account-ad-photo" src="{% static 'core/offer-servicing.jpg' %}" width="700" height="1050" alt="">
-      <div class="account-ad-copy">
-        <h2>Stay ahead of servicing.</h2>
-        <p>Log completed work and see which matatus are due for service next.</p>
-      </div>
-    </div>
-    <div class="account-slide-controls" data-account-controls hidden>
-      <button type="button" data-account-slide aria-label="Every matatu, every record, in order." aria-pressed="true"><span aria-hidden="true"></span></button>
-      <button type="button" data-account-slide aria-label="Know what’s ready for the road." aria-pressed="false"><span aria-hidden="true"></span></button>
-      <button type="button" data-account-slide aria-label="Stay ahead of servicing." aria-pressed="false"><span aria-hidden="true"></span></button>
-      <button type="button" data-account-rotation>Pause</button>
-    </div>
-  </section>
-  <section class="account-entry" aria-labelledby="account-title">
-    <div class="account-form">
-      <p class="account-kicker">Sign in</p>
-      <h1 id="account-title">Welcome back</h1>
-      <p>Use the account provided by your SACCO manager.</p>
-      {% if throttled %}
-        <p class="alert" role="alert">Too many attempts. Please wait 10 minutes and try again.</p>
-      {% elif form.non_field_errors %}
-        <div class="alert" role="alert">{{ form.non_field_errors }}</div>
-      {% endif %}
-      <form method="post" novalidate>
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        {% include 'accounts/account_field.html' with field=form.username %}
-        {% include 'accounts/account_field.html' with field=form.password reveal=True recovery=True %}
-        <label class="account-remember">{{ form.remember_me }} {{ form.remember_me.label }}</label>
-        <button class="primary sign-in" type="submit">Sign in</button>
-      </form>
-    </div>
-  </section>
-</main>
-<script src="{% static 'core/login.js' %}?v=offer-progress-1" defer></script>
+{% extends 'accounts/account_layout.html' %}
+{% block title %}Sign in | SaccoFleet{% endblock %}
+{% block account_kicker %}Sign in{% endblock %}
+{% block account_heading %}Welcome back{% endblock %}
+{% block account_intro %}New to SaccoFleet? <a href="{% url 'signup' %}">Create an account</a>.{% endblock %}
+{% block account_action %}{% url 'login' %}{% endblock %}
+{% block account_fields %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include 'accounts/account_field.html' with field=form.username %}
+  {% include 'accounts/account_field.html' with field=form.password reveal=True recovery=True %}
+  <label class="account-remember">{{ form.remember_me }} {{ form.remember_me.label }}</label>
 {% endblock %}
+{% block account_submit %}Sign in{% endblock %}

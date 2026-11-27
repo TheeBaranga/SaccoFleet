@@ -1,0 +1,33 @@
+{% load static %}
+  <section class="account-ads" aria-label="SaccoFleet features">
+    <header class="account-brand">
+      {% include 'brand.html' %}
+    </header>
+    <div class="account-ad" data-account-ad data-active>
+      <img class="account-ad-photo" src="{% static 'core/matatu-depot.jpg' %}" width="1817" height="866" alt="">
+      <div class="account-ad-copy">
+        <h2>Every matatu, every record, in order.</h2>
+        <p>See vehicle assignments, collections, and maintenance records in one workspace.</p>
+      </div>
+    </div>
+    <div class="account-ad" data-account-ad aria-hidden="true">
+      <img class="account-ad-photo" src="{% static 'core/offer-dispatch.jpg' %}" width="700" height="1050" alt="">
+      <div class="account-ad-copy">
+        <h2>Know what’s ready for the road.</h2>
+        <p>Check vehicle status and assigned routes before the next shift.</p>
+      </div>
+    </div>
+    <div class="account-ad" data-account-ad aria-hidden="true">
+      <img class="account-ad-photo" src="{% static 'core/offer-servicing.jpg' %}" width="700" height="1050" alt="">
+      <div class="account-ad-copy">
+        <h2>Stay ahead of servicing.</h2>
+        <p>Log completed work and see which matatus are due for service next.</p>
+      </div>
+    </div>
+    <div class="account-slide-controls" data-account-controls hidden>
+      <button type="button" data-account-slide aria-label="Every matatu, every record, in order." aria-pressed="true"><span aria-hidden="true"></span></button>
+      <button type="button" data-account-slide aria-label="Know what’s ready for the road." aria-pressed="false"><span aria-hidden="true"></span></button>
+      <button type="button" data-account-slide aria-label="Stay ahead of servicing." aria-pressed="false"><span aria-hidden="true"></span></button>
+      <button type="button" data-account-rotation>Pause</button>
+    </div>
+  </section>
