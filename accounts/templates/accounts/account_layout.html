@@ -4,7 +4,7 @@
 {% block content %}
 <main class="account-sheet">
   {% include 'accounts/account_ads.html' %}
-  <section class="account-entry" aria-labelledby="account-title">
+  <section class="account-entry" aria-labelledby="account-title" {% block account_entry_attributes %}{% endblock %}>
     <div class="account-form">
       <p class="account-kicker">{% block account_kicker %}{% endblock %}</p>
       <h1 id="account-title">{% block account_heading %}{% endblock %}</h1>

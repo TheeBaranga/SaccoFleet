@@ -462,3 +462,27 @@ textarea{font:inherit;width:100%;padding:0.75rem;border:1px solid var(--border);
 
 .account-form .help-text ul { margin: .5rem 0 0; padding-inline-start: 1.25rem; }
 .account-signup-note { margin: 0; }
+
+/* Keep desktop signup inside the viewport; only its form panel scrolls. */
+@media (min-width: 701px) {
+  .sign-up-page { block-size: 100dvh; overflow: clip; }
+  .sign-up-page .account-sheet {
+    block-size: 100%;
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .sign-up-page .account-ads {
+    min-block-size: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .sign-up-page .account-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+  .sign-up-page .account-form { flex: none; margin-block: auto; }
+}
