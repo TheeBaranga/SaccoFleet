@@ -2,12 +2,12 @@ Creating test database for alias 'default'...
 .Not Found: /demo-inbox/
 Not Found: /demo-inbox/
 Not Found: /demo-inbox/
-.................................................................................................
+..................................................................................................
 ----------------------------------------------------------------------
-Ran 98 tests in 7.192s
+Ran 99 tests in 6.892s
 
 OK
 Destroying test database for alias 'default'...
-Found 98 test(s).
+Found 99 test(s).
 System check identified no issues (0 silenced).
 Removed 1 expired login counters.

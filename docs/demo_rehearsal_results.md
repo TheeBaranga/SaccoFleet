@@ -1,26 +1,30 @@
-# Demo rehearsal results
+# Final demo rehearsal results
 
-Rehearsed on 18 November 2026 using a separate, file-backed SQLite copy of the fictional Acacia and Baobab dataset. The checks sent actual HTTP requests with sessions and CSRF tokens to the local Django server. This was a scripted functional rehearsal. The participant usability study has not been run.
+27 November 2026. Used a separate SQLite database with two fictional SACCOs and 2,000 initial sessions. The original database SHA-256 was unchanged.
 
-| Check | Actual result |
-|---|---|
-| Four fictional accounts | Both SACCOs' managers and operations staff signed in successfully |
-| Invalid login | Generic error returned and protected content stayed inaccessible |
-| Registers and assignments | Lists loaded. Manager created a fictional vehicle, driver, route and dated assignment |
-| Assignment overlap | Rejected with a field error and unchanged assignment count |
-| Daily return | Staff recorded 2 trips, 40 km and KSh 2,500 and opened the saved entry |
-| Invalid odometer and duplicate | Both rejected without additional records. Form values were preserved |
-| Manager correction | Manager changed the trip count to 3. Creator stayed staff and last editor became manager |
-| Roles and SACCO isolation | Manager-only staff requests returned 403. Foreign session URLs returned 404 |
-| Seed report and CSV | The 17 November fixture returned 5 trips, 200 km and KSh 10,500 from two sessions |
-| Expenses and maintenance | KSh 200 fuel plus one KSh 300 service expense. Service schedule updated and report difference was KSh 2,000 |
-| Sign out and return | Protected page required authentication after sign-out. Staff signed in again |
-| Backup and restore | Counts, SQLite integrity, foreign keys and sampled relationships matched. All four accounts signed in to the restored app |
+The full functional rehearsal used real HTTP requests with session cookies and CSRF tokens. Browser checks separately verified manager sign-in, grouped navigation, maintenance, report totals, logout, staff sign-in and saved audit information. This was a developer rehearsal; the participant usability study remains pending.
 
-The rehearsal exposed a vehicle-list mismatch. A saved assignment could still appear as Unassigned because the table and search read the legacy driver field. The list and dashboard now use the driver from the assignment active at the current time, with a legacy fallback. Two regression tests cover the assignment's end boundary, search, SACCO isolation and a bounded query.
+## Results
 
-The full regression suite passed 98 tests after this correction.
+- All four fictional manager/staff accounts signed in and opened their SACCO registers.
+- Invalid login returned the generic error; anonymous dashboard requests required sign-in.
+- All main manager screens loaded, including the corrected seeded maintenance schedule.
+- Seed report/CSV agreed: two sessions, five trips, 200 km and KSh 10,500.
+- Foreign-SACCO sessions returned 404; staff manager-only requests returned 403.
+- Manager created a vehicle, driver, route and assignment; overlapping assignment was rejected without a write.
+- Staff saved a 40-km, KSh 2,500 return. Reversed readings and duplicate returns were rejected with record counts unchanged.
+- Manager correction preserved the staff creator and recorded the manager as last editor.
+- Service cost appeared once in expenses; report/CSV agreed on eight trips, 240 km, KSh 13,000 and KSh 11,900 after expenses.
+- Empty and invalid reporting periods returned controlled pages.
+- Staff signed out, lost protected access, and signed back in.
+- Backup/restore passed SQLite integrity, foreign-key, count and relationship checks.
+- Original database SHA-256 was unchanged.
+- All four accounts signed in to the restored application; its report retained KSh 13,000.
 
-## Data preservation
+## Fix and regression coverage
 
-The original database SHA-256 before and after the rehearsal was identical. All entry, correction and restore operations used the fictional copy. No production accounts or operational records were used.
+The seed command created a service record without copying its dates onto the vehicle. The maintenance list therefore showed no seeded service. The command now sets matching vehicle dates. `ClassroomSeedTests.test_seeded_service_appears_in_maintenance_with_matching_schedule` checks the dates, expense count and rendered maintenance page. All 99 tests passed.
+
+The earlier current-driver fix remains covered. An unused `Vehicle` import in `core/views.py` was removed.
+
+See [test output](demo-rehearsal-test-output.txt), [structured results](final-demo-rehearsal-results.json) and [browser report evidence](final-demo-report.png).

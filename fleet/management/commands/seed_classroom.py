@@ -71,7 +71,9 @@ def seed_sacco(name, slug, today, index):
     OperationSession.objects.bulk_create(sessions)
     expense = Expense.objects.create(vehicle=assignment.vehicle, category=Expense.Category.REPAIRS,
                                      amount=600, date=today, note="Fictional service")
-    ServiceRecord.objects.create(expense=expense, service_type="Classroom inspection", next_service=today+timedelta(days=30))
+    next_service = today + timedelta(days=30)
+    ServiceRecord.objects.create(expense=expense, service_type="Classroom inspection", next_service=next_service)
+    Vehicle.objects.filter(pk=assignment.vehicle_id).update(last_service=today, next_service=next_service)
     Collection.objects.create(vehicle=assignment.vehicle, amount=1000, date=today-timedelta(days=100))
 
 

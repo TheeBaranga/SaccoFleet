@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.http import JsonResponse
 from django.utils import timezone
-from fleet.models import Expense, Vehicle
+from fleet.models import Expense
 from fleet.operational_reporting import fleet_activity, operational_context, session_csv, sessions_for_period
 from fleet.presentation import chart_context, reporting_period, vehicle_summary, vehicles_with_current_driver
 from django.shortcuts import redirect, render
