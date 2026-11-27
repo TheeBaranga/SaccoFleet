@@ -1,0 +1,16 @@
+{% extends 'app.html' %}
+{% block title %}{{ driver.name }} | SaccoFleet{% endblock %}
+{% block page_content %}
+<a class="back-link" href="{% url 'drivers' %}">← Drivers</a>
+<header class="page-heading"><div><h1>{{ driver.name }}</h1><p class="subtitle">{{ driver.is_active|yesno:"Active,Deactivated" }}</p></div>
+{% if request.user.is_sacco_manager %}<a class="primary action-link" href="{% url 'edit_drivers' driver.pk %}">Edit details and routes</a>{% endif %}</header>
+<section class="detail-panel"><h2>Driver details</h2>{% url 'edit_drivers' driver.pk as edit_url %}
+<dl class="detail-grid"><div><dt>Phone</dt><dd>{% include 'editable_value.html' with value=driver.phone field='phone' label='phone' %}</dd></div><div><dt>Licence reference</dt><dd>{% include 'editable_value.html' with value=driver.licence_reference field='licence_reference' label='licence reference' %}</dd></div></dl></section>
+<section class="detail-panel"><h2>Assigned routes</h2><p class="subtitle">Routes this driver normally covers; recorded journeys retain their original route.</p>
+{% for route in routes %}<p>{{ route }}{% if not route.is_active %} (Deactivated){% endif %}</p>{% empty %}<p>No routes assigned yet.</p>{% endfor %}
+{% if request.user.is_sacco_manager %}<a href="{{ edit_url }}#id_routes">Assign or change routes</a> · <a href="{% url 'add_routes' %}">Create a route</a>{% endif %}</section>
+<section class="table-panel"><div class="panel-heading"><h2>Recent vehicle assignments</h2></div><div class="table-scroll"><table><thead><tr><th scope="col">Vehicle</th><th scope="col">Start</th><th scope="col">End</th></tr></thead><tbody>
+{% for record in assignments %}<tr><th scope="row"><a href="{% url 'vehicle_detail' record.vehicle_id %}">{{ record.vehicle }}</a></th><td>{{ record.start|date:"j M Y, H:i" }}</td><td>{{ record.end|date:"j M Y, H:i"|default:"Ongoing" }}</td></tr>{% empty %}<tr><td colspan="3">No assignments yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="table-panel fleet-overview"><div class="panel-heading"><h2>Recent daily operations</h2></div><div class="table-scroll"><table><thead><tr><th scope="col">Start</th><th scope="col">Route</th><th scope="col">Trips</th></tr></thead><tbody>
+{% for record in sessions %}<tr><th scope="row"><a href="{% url 'operation_detail' record.pk %}">{{ record.start|date:"j M Y, H:i" }}</a></th><td>{{ record.route.name }}</td><td>{{ record.trip_count }}</td></tr>{% empty %}<tr><td colspan="3">No sessions yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

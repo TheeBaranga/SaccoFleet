@@ -19,7 +19,7 @@ from .services import lock_sacco
 
 
 REGISTERS = {
-    "drivers": (Driver, DriverForm, "driver", ("Name", "Phone", "Licence reference", "Status")),
+    "drivers": (Driver, DriverForm, "driver", ("Name", "Phone", "Licence reference", "Routes", "Status")),
     "routes": (Route, RouteForm, "route", ("Name", "Start point", "End point", "Status")),
 }
 
@@ -30,6 +30,8 @@ REGISTERS = {
 def register(request, section):
     model, _, label, headings = REGISTERS[section]
     records = model.objects.filter(fleet_id=request.user.sacco_id)
+    if section == "drivers":
+        records = records.prefetch_related("routes")
     return render(request, "fleet/register.html", {
         "records": records, "section": section, "heading": section.title(),
         "label": label, "headings": headings,
@@ -52,11 +54,14 @@ def edit_register(request, section, pk=None):
     instance = get_object_or_404(model, fleet_id=fleet_id, pk=pk) if pk else model(fleet_id=fleet_id)
     form = form_type(request.POST if request.method == "POST" else None, instance=instance)
     if request.method == "POST" and form.is_valid():
-        record = form.save(commit=False)
-        if pk:
-            record.save(update_fields=form.Meta.fields)
-        else:
-            record.save()
+        with transaction.atomic():
+            lock_sacco(fleet_id)
+            record = form.save(commit=False)
+            if pk:
+                record.save(update_fields=[field.name for field in model._meta.concrete_fields if field.name in form.Meta.fields])
+            else:
+                record.save()
+            form.save_m2m()
         messages.success(request, f"{label.title()} saved.")
         return redirect(section)
     return render_entry(request, form, f"{'Edit' if pk else 'Add'} {label}", section)
@@ -115,7 +120,8 @@ def session_records(fleet_id):
         assignment__vehicle_id=OuterRef("assignment__vehicle_id"), end__lte=OuterRef("start"),
     ).order_by("-end", "-pk")
     return records.select_related("assignment__vehicle", "assignment__driver", "route").annotate(
-        previous_closing_km=Subquery(previous.values("closing_km")[:1])
+        previous_closing_km=Subquery(previous.values("closing_km")[:1]),
+        previous_session_id=Subquery(previous.values("pk")[:1]),
     )
 
 
@@ -153,7 +159,14 @@ def daily_operations(request):
 @require_GET
 def operation_detail(request, pk):
     records = session_records(request.user.sacco_id).select_related("created_by", "updated_by")
-    return render(request, "fleet/operation_detail.html", {"record": get_object_or_404(records, pk=pk)})
+    record = get_object_or_404(records, pk=pk)
+    previous = None
+    if record.previous_closing_km is not None and record.previous_closing_km != record.opening_km:
+        previous = records.filter(pk=record.previous_session_id).first()
+    return render(request, "fleet/operation_detail.html", {
+        "record": record, "previous_session": previous,
+        "odometer_gap": record.opening_km - previous.closing_km if previous else None,
+    })
 
 
 @never_cache
@@ -195,3 +208,15 @@ def operation_form(user, pk, data=None):
     )
     instance.updated_by = user
     return OperationSessionForm(data, instance=instance)
+
+
+@never_cache
+@login_required
+@require_GET
+def driver_detail(request, pk):
+    driver = get_object_or_404(Driver, pk=pk, fleet_id=request.user.sacco_id)
+    return render(request, "fleet/driver_detail.html", {
+        "driver": driver, "routes": driver.routes.all(),
+        "assignments": driver.assignments.select_related("vehicle")[:10],
+        "sessions": session_records(request.user.sacco_id).filter(assignment__driver=driver)[:10],
+    })

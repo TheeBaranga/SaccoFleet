@@ -14,11 +14,11 @@
     <thead><tr><th scope="col">Session start (EAT)</th><th scope="col">Vehicle</th><th scope="col">Route</th><th scope="col">Trips</th><th scope="col">Distance</th><th scope="col">Reported collections</th><th scope="col">Odometer</th></tr></thead>
     <tbody>
       {% for record in page_obj %}
-        <tr>
+        {% url 'edit_operation' record.pk as edit_url %}<tr>
           <th scope="row"><a href="{% url 'operation_detail' record.pk %}">{{ record.start|date:"j M Y, H:i" }}</a></th>
-          <td>{{ record.assignment.vehicle }}</td><td>{{ record.route.name }}</td><td>{{ record.trip_count }}</td>
-          <td>{{ record.distance_km }} km</td><td>KSh {{ record.reported_collections }}</td>
-          <td>{% if record.previous_closing_km != None and record.previous_closing_km != record.opening_km %}<span class="badge badge-maintenance">Gap to review</span>{% else %}—{% endif %}</td>
+          <td><a href="{% url 'vehicle_detail' record.assignment.vehicle_id %}">{{ record.assignment.vehicle }}</a></td><td>{% include 'editable_value.html' with value=record.route.name field='route' label='route' %}</td><td>{% include 'editable_value.html' with value=record.trip_count field='trip_count' label='trips' %}</td>
+          <td>{% include 'editable_value.html' with value=record.distance_km field='closing_km' label='odometer readings' %} km</td><td>KSh {% include 'editable_value.html' with value=record.reported_collections field='reported_collections' label='reported collections' %}</td>
+          <td>{% if record.previous_closing_km != None and record.previous_closing_km != record.opening_km %}<a class="badge badge-maintenance" href="{% url 'operation_detail' record.pk %}#odometer-review" aria-label="Gap to review for {{ record.assignment.vehicle }} on {{ record.start|date:'j M Y, H:i' }}">Gap to review →</a>{% else %}—{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="7" class="empty-state">No operation sessions found for this period.</td></tr>

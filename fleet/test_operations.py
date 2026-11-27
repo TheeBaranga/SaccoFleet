@@ -120,6 +120,45 @@ class OperationsTests(TestCase):
         self.assertEqual(latest.opening_km, Decimal("80150"))
         self.assertEqual(OperationSession.objects.count(), 2)
 
+    def test_gap_review_links_compare_records_and_correction_clears_warning(self):
+        self.record_session()
+        previous = OperationSession.objects.get()
+        self.record_session(start="2026-11-16T10:00", end="2026-11-16T12:00",
+                            opening_km="80150", closing_km="80210")
+        latest = OperationSession.objects.first()
+        detail_url = reverse("operation_detail", args=[latest.pk])
+        listing = self.client.get(reverse("daily_operations"), {
+            "period": "custom", "start": "2026-11-16", "end": "2026-11-16",
+        })
+        self.assertContains(listing, f'href="{detail_url}#odometer-review"')
+        response = self.client.get(detail_url)
+        self.assertEqual(response.context["previous_session"].pk, previous.pk)
+        self.assertEqual(response.context["odometer_gap"], Decimal("10"))
+        self.assertContains(response, reverse("edit_operation", args=[previous.pk]) + "#id_closing_km")
+        self.assertContains(response, reverse("edit_operation", args=[latest.pk]) + "#id_opening_km")
+        self.assertContains(response, reverse("add_operation") + f"?vehicle={self.vehicle.pk}")
+        self.assertRedirects(self.client.post(reverse("edit_operation", args=[latest.pk]), self.session_data(
+            start="2026-11-16T10:00", end="2026-11-16T12:00", opening_km="80140", closing_km="80210",
+        )), detail_url)
+        self.assertNotContains(self.client.get(detail_url), 'id="odometer-review"')
+        previous.refresh_from_db()
+        self.assertEqual(previous.closing_km, Decimal("80140"))
+
+    def test_gap_review_respects_staff_permissions_and_fleet_isolation(self):
+        self.record_session()
+        self.record_session(start="2026-11-16T10:00", end="2026-11-16T12:00",
+                            opening_km="80150", closing_km="80210")
+        latest = OperationSession.objects.first()
+        url = reverse("operation_detail", args=[latest.pk])
+        self.client.force_login(self.staff)
+        response = self.client.get(url)
+        self.assertContains(response, "View previous session")
+        self.assertContains(response, "Record missing session")
+        self.assertNotContains(response, "Correct opening reading")
+        self.assertNotContains(response, "Correct previous closing")
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_fr2_deactivation_preserves_history_and_blocks_new_references(self):
         self.record_session()
         for endpoint, record in (

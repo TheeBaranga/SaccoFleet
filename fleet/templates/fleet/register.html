@@ -16,13 +16,14 @@
     <tbody>
       {% for record in records %}
         <tr>
-          <th scope="row">{{ record.name }}</th>
+          {% url 'edit_'|add:section record.pk as edit_url %}
+          <th scope="row">{% if section == 'drivers' %}<a href="{% url 'driver_detail' record.pk %}">{{ record.name }}</a>{% else %}{% include 'editable_value.html' with value=record.name field='name' label='route name' %}{% endif %}</th>
           {% if section == 'drivers' %}
-            <td>{{ record.phone }}</td><td>{{ record.licence_reference }}</td>
+            <td>{% include "editable_value.html" with value=record.phone field="phone" label="phone" %}</td><td>{% include "editable_value.html" with value=record.licence_reference field="licence_reference" label="licence reference" %}</td>
           {% else %}
-            <td>{{ record.start_point }}</td><td>{{ record.end_point }}</td>
+            <td>{% include "editable_value.html" with value=record.start_point field="start_point" label="start point" %}</td><td>{% include "editable_value.html" with value=record.end_point field="end_point" label="end point" %}</td>
           {% endif %}
-          <td>{{ record.is_active|yesno:"Active,Deactivated" }}</td>
+          {% if section == 'drivers' %}<td>{% url 'edit_drivers' record.pk as edit_url %}{% if request.user.is_sacco_manager %}<a class="cell-edit" href="{{ edit_url }}#id_routes" title="Edit driver routes">{% endif %}{% for route in record.routes.all %}{{ route.name }}{% if not forloop.last %}, {% endif %}{% empty %}Unassigned{% endfor %}{% if request.user.is_sacco_manager %}</a>{% endif %}</td>{% endif %}<td>{{ record.is_active|yesno:"Active,Deactivated" }}</td>
           {% if request.user.is_sacco_manager %}
             <td class="row-actions">
               <a href="{% url 'edit_'|add:section record.pk %}">Edit</a>
@@ -36,7 +37,7 @@
           {% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="{% if request.user.is_sacco_manager %}5{% else %}4{% endif %}" class="empty-state">No {{ section }} yet.</td></tr>
+        <tr><td colspan="{% if request.user.is_sacco_manager %}{{ headings|length|add:"1" }}{% else %}{{ headings|length }}{% endif %}" class="empty-state">No {{ section }} yet.</td></tr>
       {% endfor %}
     </tbody>
   </table></div>

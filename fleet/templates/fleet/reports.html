@@ -17,7 +17,7 @@
       <thead><tr><th scope="col">Vehicle</th><th scope="col">Trips</th><th scope="col">Distance</th><th scope="col">Reported collections</th><th scope="col">Recorded expenses</th><th scope="col">Difference</th></tr></thead>
       <tbody>
         {% for row in rows %}
-        <tr><th scope="row"><a href="{{ row.source_url }}">{{ row.vehicle.registration }}</a></th><td>{{ row.trips|intcomma }}</td><td>{{ row.distance|intcomma }} km</td><td>KSh {{ row.reported|intcomma }}</td><td>KSh {{ row.spent|intcomma }}</td><td>KSh {{ row.difference|intcomma }}</td></tr>
+        <tr><th scope="row"><a href="{{ row.source_url }}">{{ row.vehicle.registration }}</a></th><td><a class="cell-edit" href="{{ row.source_url }}" title="View source sessions">{{ row.trips|intcomma }}</a></td><td><a class="cell-edit" href="{{ row.source_url }}" title="View source sessions">{{ row.distance|intcomma }}</a> km</td><td>KSh <a class="cell-edit" href="{{ row.source_url }}" title="View source sessions">{{ row.reported|intcomma }}</a></td><td>KSh <a class="cell-edit" href="{% url 'vehicle_detail' row.vehicle.pk %}?period=custom&amp;start={{ range_start|date:'Y-m-d' }}&amp;end={{ range_end|date:'Y-m-d' }}" title="View financial records">{{ row.spent|intcomma }}</a></td><td>KSh <a class="cell-edit" href="{% url 'vehicle_detail' row.vehicle.pk %}?period=custom&amp;start={{ range_start|date:'Y-m-d' }}&amp;end={{ range_end|date:'Y-m-d' }}" title="View financial records">{{ row.difference|intcomma }}</a></td></tr>
         {% empty %}
         <tr><td colspan="6" class="empty-state">No vehicle activity in this period.</td></tr>
         {% endfor %}

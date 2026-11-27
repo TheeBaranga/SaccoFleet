@@ -20,7 +20,7 @@
     <table>
       <thead><tr><th scope="col">Session start (EAT)</th><th scope="col">Vehicle</th><th scope="col">Route</th><th scope="col">Reported collections</th></tr></thead>
       <tbody>{% for session in page_obj %}
-        <tr><th scope="row"><a href="{% url 'operation_detail' session.pk %}">{{ session.start|date:"j M Y, H:i" }}</a></th><td>{{ session.assignment.vehicle }}</td><td>{{ session.route.name }}</td><td>KSh {{ session.reported_collections|intcomma }}</td></tr>
+        {% url 'edit_operation' session.pk as edit_url %}<tr><th scope="row"><a href="{% url 'operation_detail' session.pk %}">{{ session.start|date:"j M Y, H:i" }}</a></th><td><a href="{% url 'vehicle_detail' session.assignment.vehicle_id %}">{{ session.assignment.vehicle }}</a></td><td>{% include 'editable_value.html' with value=session.route.name field='route' label='route' %}</td><td>KSh {% include 'editable_value.html' with value=session.reported_collections|intcomma field='reported_collections' label='reported collections' %}</td></tr>
       {% empty %}<tr><td colspan="4" class="empty-state">No operation sessions found for this period.</td></tr>{% endfor %}</tbody>
     </table>
   </div>

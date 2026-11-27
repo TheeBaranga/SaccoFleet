@@ -8,10 +8,10 @@
       <thead><tr><th scope="col">Vehicle</th><th scope="col">Last service</th><th scope="col">Next service</th><th scope="col">Due</th></tr></thead>
       <tbody>
         {% for vehicle in vehicles %}
-        <tr>
+        {% url 'edit_vehicle' vehicle.pk as edit_url %}<tr>
           <th scope="row"><a href="{% url 'vehicle_detail' vehicle.pk %}">{{ vehicle.registration }}</a></th>
-          <td>{{ vehicle.last_service|date:"j M Y"|default:"Not recorded" }}</td>
-          <td>{{ vehicle.next_service|date:"j M Y" }}</td>
+          <td>{% include 'editable_value.html' with value=vehicle.last_service|date:'j M Y'|default:'Not recorded' field='last_service' label='last service date' %}</td>
+          <td>{% include 'editable_value.html' with value=vehicle.next_service|date:'j M Y' field='next_service' label='next service date' %}</td>
           <td>{% if vehicle.next_service < today %}<span class="badge badge-maintenance">Overdue</span>{% elif vehicle.next_service <= soon %}<span class="badge badge-maintenance">Due this week</span>{% else %}<span class="badge badge-idle">Scheduled</span>{% endif %}</td>
         </tr>
         {% empty %}

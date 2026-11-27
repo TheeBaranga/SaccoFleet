@@ -21,7 +21,7 @@ APP_SECTIONS = (
     )),
     ("Fleet", "vehicles", (
         ("Vehicles", "vehicles", ("add_vehicle", "vehicle_detail", "edit_vehicle", "delete_vehicle")),
-        ("Drivers", "drivers", ("add_drivers", "edit_drivers")),
+        ("Drivers", "drivers", ("add_drivers", "edit_drivers", "driver_detail")),
         ("Routes", "routes", ("add_routes", "edit_routes")),
         ("Maintenance", "maintenance", ("record_service", "edit_service")),
     )),

@@ -486,3 +486,6 @@ textarea{font:inherit;width:100%;padding:0.75rem;border:1px solid var(--border);
   }
   .sign-up-page .account-form { flex: none; margin-block: auto; }
 }
+
+.cell-edit { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: .2em; }
+.cell-edit:hover { color: var(--green); text-decoration-color: currentColor; }

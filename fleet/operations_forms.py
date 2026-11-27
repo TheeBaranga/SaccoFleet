@@ -9,8 +9,16 @@ from .models import Assignment, Driver, OperationSession, Route, Vehicle
 class DriverForm(forms.ModelForm):
     class Meta:
         model = Driver
-        fields = ("name", "phone", "licence_reference")
-        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
+        fields = ("name", "phone", "licence_reference", "routes")
+        widgets = {"phone": forms.TextInput(attrs={"type": "tel"}), "routes": forms.CheckboxSelectMultiple()}
+        help_texts = {"routes": "Routes this driver normally covers. Recorded trip history is kept separately."}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current = self.instance.routes.values("pk") if self.instance.pk else Route.objects.none().values("pk")
+        self.fields["routes"].queryset = Route.objects.filter(fleet_id=self.instance.fleet_id).filter(
+            Q(is_active=True) | Q(pk__in=current)
+        )
 
 
 class RouteForm(forms.ModelForm):

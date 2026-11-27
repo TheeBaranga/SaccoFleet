@@ -11,7 +11,7 @@
       <thead><tr><th scope="col">Date</th><th scope="col">Vehicle</th><th scope="col">Category</th><th scope="col">Note</th><th scope="col">Amount</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody>
         {% for expense in page_obj %}
-        <tr><td>{{ expense.date|date:"j M Y" }}</td><th scope="row"><a href="{% url 'vehicle_detail' expense.vehicle.pk %}">{{ expense.vehicle.registration }}</a></th><td>{{ expense.get_category_display }}</td><td>{{ expense.note|default:"—" }}</td><td>KSh {{ expense.amount|intcomma }}</td>
+        {% url 'edit_expense' expense.pk as edit_url %}<tr><td>{% include 'editable_value.html' with value=expense.date|date:'j M Y' field='date' label='date' %}</td><th scope="row"><a href="{% url 'vehicle_detail' expense.vehicle.pk %}">{{ expense.vehicle.registration }}</a></th><td>{% include 'editable_value.html' with value=expense.get_category_display field='category' label='category' %}</td><td>{% include 'editable_value.html' with value=expense.note|default:'—' field='note' label='note' %}</td><td>KSh {% include 'editable_value.html' with value=expense.amount|intcomma field='amount' label='amount' %}</td>
           <td class="row-actions"><a href="{% url 'edit_expense' expense.pk %}">Edit</a> <a class="danger-link" href="{% url 'delete_expense' expense.pk %}">Delete</a></td></tr>
         {% empty %}
         <tr><td colspan="6" class="empty-state"><h3>No expenses yet</h3><p>Record fuel, repairs or other costs to see them here.</p><a href="{% url 'add_expense' %}">Record expense</a></td></tr>

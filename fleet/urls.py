@@ -2,6 +2,7 @@ from django.urls import path
 from . import operations_views as operations, views
 
 urlpatterns = [
+    path("drivers/<int:pk>/", operations.driver_detail, name="driver_detail"),
     path("maintenance/record/", views.record_service, name="record_service"),
     path("maintenance/<int:pk>/edit/", views.record_service, name="edit_service"),
     path("vehicles/", views.vehicles, name="vehicles"),

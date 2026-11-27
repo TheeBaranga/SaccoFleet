@@ -12,10 +12,10 @@
     </tr></thead>
     <tbody>
       {% for record in records %}
-        <tr>
+        {% url 'edit_assignment' record.pk as edit_url %}<tr>
           <th scope="row"><a href="{% url 'vehicle_detail' record.vehicle_id %}">{{ record.vehicle }}</a></th>
-          <td>{{ record.driver }}</td><td>{{ record.start|date:"j M Y, H:i" }}</td>
-          <td>{{ record.end|date:"j M Y, H:i"|default:"Ongoing" }}</td>
+          <td><a href="{% url 'driver_detail' record.driver_id %}">{{ record.driver }}</a></td><td>{% include 'editable_value.html' with value=record.start|date:'j M Y, H:i' field='start' label='start' %}</td>
+          <td>{% include 'editable_value.html' with value=record.end|date:'j M Y, H:i'|default:'Ongoing' field='end' label='end' %}</td>
           {% if request.user.is_sacco_manager %}<td><a href="{% url 'edit_assignment' record.pk %}">Edit</a></td>{% endif %}
         </tr>
       {% empty %}

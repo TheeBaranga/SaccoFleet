@@ -6,10 +6,27 @@
   <div><h1>Operation session</h1><p class="subtitle">{{ record.assignment.vehicle }} · {{ record.start|date:"j M Y, H:i" }} EAT</p></div>
   {% if request.user.is_sacco_manager %}<a class="secondary action-link" href="{% url 'edit_operation' record.pk %}">Correct session</a>{% endif %}
 </header>
+{% if previous_session %}
+<section class="detail-panel">
+  <h2 id="odometer-review" tabindex="-1">Odometer gap to review</h2>
+  <p>The opening reading differs from the previous session’s closing reading. Check both records before making a correction.</p>
+  <dl class="detail-grid">
+    <div><dt>Previous closing reading</dt><dd>{{ previous_session.closing_km }} km · {{ previous_session.end|date:"j M Y, H:i" }} EAT</dd></div>
+    <div><dt>This opening reading</dt><dd>{{ record.opening_km }} km · {{ record.start|date:"j M Y, H:i" }} EAT</dd></div>
+    <div><dt>Difference (opening minus previous closing)</dt><dd>{{ odometer_gap }} km</dd></div>
+  </dl>
+  <div class="page-actions">
+    <a class="secondary action-link" href="{% url 'operation_detail' previous_session.pk %}">View previous session</a>
+    {% if request.user.is_sacco_manager %}
+    <a class="secondary action-link" href="{% url 'edit_operation' record.pk %}#id_opening_km">Correct opening reading</a>
+    <a class="secondary action-link" href="{% url 'edit_operation' previous_session.pk %}#id_closing_km">Correct previous closing</a>
+    {% endif %}
+    <a class="secondary action-link" href="{% url 'add_operation' %}?vehicle={{ record.assignment.vehicle_id }}">Record missing session</a>
+  </div>
+  <p class="subtitle">If the readings are correct, record any missing journey or ask your manager to document the reason in the session notes. The warning clears when the readings match.</p>
+</section>
+{% endif %}
 <section class="detail-panel" aria-label="Session details">
-  {% if record.previous_closing_km != None and record.previous_closing_km != record.opening_km %}
-    <p class="badge badge-maintenance">Odometer gap to review. Previous closing reading was {{ record.previous_closing_km }} km.</p>
-  {% endif %}
   <dl class="detail-grid">
     <div><dt>Driver</dt><dd>{{ record.assignment.driver }}</dd></div>
     <div><dt>Route</dt><dd>{{ record.route }}</dd></div>

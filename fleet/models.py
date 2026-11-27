@@ -123,6 +123,7 @@ class ServiceRecord(models.Model):
 
 
 class Driver(models.Model):
+    routes = models.ManyToManyField("Route", blank=True, related_name="drivers")
     fleet = models.ForeignKey(Fleet, on_delete=models.PROTECT, related_name="drivers")
     name = models.CharField(max_length=100)
     phone = models.CharField(max_length=32)
